@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Belajar Interaktif: Sinematografi & Desain Grafis</title>
+    <!-- Tailwind CSS for premium layouts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for gorgeous vectors -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti for task completion celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        /* Handwritten sticky note style */
+        .sticky-note {
+            background: #fef08a;
+            color: #854d0e;
+            transform: rotate(-1.5deg);
+            box-shadow: 3px 3px 10px rgba(0,0,0,0.15);
+        }
+        /* Camera viewfinder noise layer simulation */
+        .camera-noise {
+            background-image: radial-gradient(rgba(255,255,255,0.15) 1px, transparent 0), radial-gradient(rgba(255,255,255,0.1) 1px, transparent 0);
+            background-size: 8px 8px;
+            background-position: 0 0, 4px 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-24">
+
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-cyan-600 rounded-xl text-white shadow-lg shadow-cyan-500/20">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-base tracking-tight bg-gradient-to-r from-cyan-400 via-indigo-400 to-amber-400 bg-clip-text text-transparent">CREATIVE PATH</h1>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-widest font-semibold">Hub Belajar & Jadwal Interaktif</p>
+                </div>
+            </div>
+
+            <!-- Global search engine for schedule/materials -->
+            <div class="relative w-44 sm:w-60">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"></i>
+                <input type="text" id="global-search" oninput="executeGlobalSearch()" placeholder="Cari materi / slide..." class="w-full pl-8 pr-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs focus:outline-none focus:border-cyan-500 text-slate-200 transition">
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-6">
+        
+        <div class="flex justify-center mb-8">
+            <div class="bg-slate-900/60 p-1 border border-slate-800 rounded-xl flex space-x-1">
+                <button id="tab-btn-jadwal" onclick="switchActiveTab('jadwal')" class="px-5 py-2.5 rounded-lg text-xs font-bold transition duration-300 flex items-center gap-2 bg-indigo-600 text-white shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-calendar-days text-sm"></i>
+                    Jadwal Interaktif
+                </button>
+                <button id="tab-btn-materi" onclick="switchActiveTab('materi')" class="px-5 py-2.5 rounded-lg text-xs font-bold transition duration-300 flex items-center gap-2 text-slate-400 hover:text-cyan-400 relative">
+                    <i class="fa-solid fa-book-open text-sm"></i>
+                    Materi Pembelajaran
+                    <span class="absolute -top-1.5 -right-1 flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- TAB 1: JADWAL BELAJAR INTERAKTIF -->
+        <!-- ========================================================================= -->
+        <div id="panel-tab-jadwal" class="space-y-6 block">
+            
+            <!-- Information Banner -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950/20 to-slate-900 border border-slate-800/80 p-4 rounded-xl flex items-center gap-3">
+                <div class="p-2 bg-indigo-500/10 rounded-lg text-indigo-400 flex-shrink-0">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+                <p class="text-xs text-slate-300">Ketuk angka bundar pada setiap materi di bawah untuk menandai topik yang telah Anda selesaikan!</p>
+            </div>
+
+            <!-- Day 1 Schedule Card -->
+            <div id="schedule-day-1" class="bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition hover:border-indigo-500/40 shadow-xl">
+                <div class="bg-gradient-to-r from-indigo-950/40 via-slate-900 to-slate-950/60 p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <span class="text-[10px] font-bold text-indigo-400 tracking-wider flex items-center gap-1.5 uppercase">
+                            <i class="fa-regular fa-calendar-days"></i> Selasa, 30 Juni 2026
+                        </span>
+                        <h2 class="text-lg font-black text-slate-100 mt-1">Sinematografi: Fondasi & Cahaya</h2>
+                    </div>
+                    <span class="px-3 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-full text-[10px] font-bold tracking-wide uppercase self-start sm:self-center">
+                        Videography
+                    </span>
+                </div>
+                <div class="px-5 py-3 bg-slate-950/40 border-b border-slate-800 flex flex-wrap gap-4 text-[11px] text-slate-400">
+                    <span><i class="fa-regular fa-clock text-indigo-400 mr-1.5"></i> 17.00 - 18.00 WITA</span>
+                    <span><i class="fa-solid fa-camera text-indigo-400 mr-1.5"></i> Mirrorless</span>
+                    <span><i class="fa-regular fa-file-powerpoint text-indigo-400 mr-1.5"></i> Slide 3 - 10</span>
+                </div>
+
+                <!-- Schedule Item Content -->
+                <div class="p-5 divide-y divide-slate-800/60">
+                    
+                    <!-- Item 1.1 -->
+                    <div class="py-5 first:pt-0 last:pb-0 syllabus-card" data-keywords="mirrorless dslr anatomi sensor cermin">
+                        <div class="flex items-start gap-4">
+                            <button onclick="markTaskDone('1-1')" id="btn-done-1-1" class="w-8 h-8 rounded-full border-2 border-indigo-500/80 hover:bg-indigo-500/10 text-indigo-300 font-bold text-xs flex items-center justify-center transition flex-shrink-0">
+                                1
+                            </button>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-bold text-slate-200 text-sm hover:text-indigo-400 cursor-pointer transition" onclick="markTaskDone('1-1')">Anatomi mirrorless</h4>
+                                    <span class="text-[10px] font-mono text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800/80">Slide 3</span>
+                                </div>
+                                <ul class="mt-2 space-y-1.5 text-xs text-slate-400">
+                                    <li class="flex items-start gap-2"><span class="text-indigo-400 mt-1">•</span> Perbedaan sistem cermin DSLR vs sensor langsung mirrorless</li>
+                                    <li class="flex items-start gap-2"><span class="text-indigo-400 mt-1">•</span> Komponen utama: sensor, lensa, sistem autofokus, EVF</li>
+                                    <li class="flex items-start gap-2"><span class="text-indigo-400 mt-1">•</span> Kenapa mirrorless lebih fleksibel untuk video: ukuran bodi, silent shutter, live histogram</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 1.2 -->
+                    <div class="py-5 syllabus-card" data-keywords="exposure segitiga f-stop aperture shutter speed iso noise bokeh">
+                        <div class="flex items-start gap-4">
+                            <button onclick="markTaskDone('1-2')" id="btn-done-1-2" class="w-8 h-8 rounded-full border-2 border-indigo-500/80 hover:bg-indigo-500/10 text-indigo-300 font-bold text-xs flex items-center justify-center transition flex-shrink-0">
+                                2
+                            </button>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-bold text-slate-200 text-sm hover:text-indigo-400 cursor-pointer transition" onclick="markTaskDone('1-2')">Segitiga exposure & titik nol</h4>
+                                    <span class="text-[10px] font-mono text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800/80">Slide 5, 6, 7, 8</span>
+                                </div>
+                                <ul class="mt-2 space-y-1.5 text-xs text-slate-400">
+                                    <li class="flex items-start gap-2"><span class="text-indigo-400 mt-1">•</span> Titik nol (0): posisi exposure meter di tengah sebagai acuan</li>
+                                    <li class="flex items-start gap-2"><span class="text-indigo-400 mt-1">•</span> Aperture (F-stop): f/1.8 = bokeh maksimal, f/11 = tajam menyeluruh</li>
+                                    <li class="flex items-start gap-2"><span class="text-indigo-400 mt-1">•</span> Shutter speed: rumus 180° &rarr; 2x frame rate (24fps = 1/50s)</li>
+                                    <li class="flex items-start gap-2"><span class="text-indigo-400 mt-1">•</span> ISO: naikkan bertahap, ISO 100 ideal, hindari noise di atas batas kamera</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 1.3 -->
+                    <div class="py-5 syllabus-card" data-keywords="resolusi frame rate fps 4k 1080p slow motion">
+                        <div class="flex items-start gap-4">
+                            <button onclick="markTaskDone('1-3')" id="btn-done-1-3" class="w-8 h-8 rounded-full border-2 border-indigo-500/80 hover:bg-indigo-500/10 text-indigo-300 font-bold text-xs flex items-center justify-center transition flex-shrink-0">
+                                3
+                            </button>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-bold text-slate-200 text-sm hover:text-indigo-400 cursor-pointer transition" onclick="markTaskDone('1-3')">Resolusi & frame rate</h4>
+                                    <span class="text-[10px] font-mono text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800/80">Slide 4</span>
+                                </div>
+                                <ul class="mt-2 space-y-1.5 text-xs text-slate-400">
+                                    <li class="flex items-start gap-2"><span class="text-indigo-400 mt-1">•</span> 1080p: standar broadcast harian, file ringan, cocok untuk konten sosmed</li>
+                                    <li class="flex items-start gap-2"><span class="text-indigo-400 mt-1">•</span> 4K: sinematik & detail, butuh storage besar</li>
+                                    <li class="flex items-start gap-2"><span class="text-indigo-400 mt-1">•</span> 24fps sinematik, 30fps standar sosmed, 60fps untuk slow-motion</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 1.4 -->
+                    <div class="py-5 syllabus-card" data-keywords="sintesis cahaya nd filter white balance log color grading">
+                        <div class="flex items-start gap-4">
+                            <button onclick="markTaskDone('1-4')" id="btn-done-1-4" class="w-8 h-8 rounded-full border-2 border-indigo-500/80 hover:bg-indigo-500/10 text-indigo-300 font-bold text-xs flex items-center justify-center transition flex-shrink-0">
+                                4
+                            </button>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-bold text-slate-200 text-sm hover:text-indigo-400 cursor-pointer transition" onclick="markTaskDone('1-4')">Sintesis cahaya: ND filter, white balance, log</h4>
+                                    <span class="text-[10px] font-mono text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800/80">Slide 9, 10</span>
+                                </div>
+                                <ul class="mt-2 space-y-1.5 text-xs text-slate-400">
+                                    <li class="flex items-start gap-2"><span class="text-indigo-400 mt-1">•</span> ND filter: gunakan saat outdoor terang agar shutter speed tetap di aturan 180°</li>
+                                    <li class="flex items-start gap-2"><span class="text-indigo-400 mt-1">•</span> White balance: 5600K sinar matahari, 3200K untuk tungsten/kuning</li>
+                                    <li class="flex items-start gap-2"><span class="text-indigo-400 mt-1">•</span> Log profile: gambar flat untuk menjaga dynamic range, wajib color grading</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Day 2 Schedule Card -->
+            <div id="schedule-day-2" class="bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition hover:border-cyan-500/40 shadow-xl">
+                <div class="bg-gradient-to-r from-cyan-950/30 via-slate-900 to-slate-950/60 p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <span class="text-[10px] font-bold text-cyan-400 tracking-wider flex items-center gap-1.5 uppercase">
+                            <i class="fa-regular fa-calendar-days"></i> Rabu, 1 Juli 2026
+                        </span>
+                        <h2 class="text-lg font-black text-slate-100 mt-1">Typography Lanjutan</h2>
+                    </div>
+                    <span class="px-3 py-1 bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 rounded-full text-[10px] font-bold tracking-wide uppercase self-start sm:self-center">
+                        Desain
+                    </span>
+                </div>
+                <div class="px-5 py-3 bg-slate-950/40 border-b border-slate-800 flex flex-wrap gap-4 text-[11px] text-slate-400">
+                    <span><i class="fa-regular fa-clock text-cyan-400 mr-1.5"></i> 17.00 - 18.00 WITA</span>
+                    <span><i class="fa-solid fa-compass-drafting text-cyan-400 mr-1.5"></i> Tools Desain</span>
+                    <span><i class="fa-regular fa-file-powerpoint text-cyan-400 mr-1.5"></i> Slide 4 - 15</span>
+                </div>
+
+                <!-- Schedule Item Content -->
+                <div class="p-5 divide-y divide-slate-800/60">
+                    
+                    <!-- Item 2.1 -->
+                    <div class="py-5 first:pt-0 last:pb-0 syllabus-card" data-keywords="font matriks serif sans script display baseline xheight ascender descender">
+                        <div class="flex items-start gap-4">
+                            <button onclick="markTaskDone('2-1')" id="btn-done-2-1" class="w-8 h-8 rounded-full border-2 border-cyan-500/80 hover:bg-cyan-500/10 text-cyan-300 font-bold text-xs flex items-center justify-center transition flex-shrink-0">
+                                1
+                            </button>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-bold text-slate-200 text-sm hover:text-cyan-400 cursor-pointer transition" onclick="markTaskDone('2-1')">Matriks font & anatomi teks</h4>
+                                    <span class="text-[10px] font-mono text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800/80">Slide 4, 5</span>
+                                </div>
+                                <ul class="mt-2 space-y-1.5 text-xs text-slate-400">
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> 4 jenis font: Serif (formal), Sans Serif (modern), Script (personal), Display (dekoratif)</li>
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> Pilih font berdasarkan fungsi dan audiens, bukan selera pribadi</li>
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> Anatomi teks: baseline, x-height, ascender, descender sebagai panduan penempatan</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 2.2 -->
+                    <div class="py-5 syllabus-card" data-keywords="spacing leading tracking kerning pt px em rem">
+                        <div class="flex items-start gap-4">
+                            <button onclick="markTaskDone('2-2')" id="btn-done-2-2" class="w-8 h-8 rounded-full border-2 border-cyan-500/80 hover:bg-cyan-500/10 text-cyan-300 font-bold text-xs flex items-center justify-center transition flex-shrink-0">
+                                2
+                            </button>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-bold text-slate-200 text-sm hover:text-cyan-400 cursor-pointer transition" onclick="markTaskDone('2-2')">Spacing: leading, tracking, kerning</h4>
+                                    <span class="text-[10px] font-mono text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800/80">Slide 6, 7</span>
+                                </div>
+                                <ul class="mt-2 space-y-1.5 text-xs text-slate-400">
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> Leading: jarak antar baris, terlalu rapat atau renggang merusak keterbacaan</li>
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> Tracking: jarak keseluruhan huruf dalam satu kata atau kalimat</li>
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> Kerning: penyesuaian manual jarak 2 huruf spesifik, hanya untuk judul besar</li>
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> Ukuran absolut (pt/px) untuk cetak, ukuran fleksibel (em/rem) untuk digital</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 2.3 -->
+                    <div class="py-5 syllabus-card" data-keywords="syarat mutlak tipografi kontras hierarki visual penekanan proximity keseimbangan ruang napas">
+                        <div class="flex items-start gap-4">
+                            <button onclick="markTaskDone('2-3')" id="btn-done-2-3" class="w-8 h-8 rounded-full border-2 border-cyan-500/80 hover:bg-cyan-500/10 text-cyan-300 font-bold text-xs flex items-center justify-center transition flex-shrink-0">
+                                3
+                            </button>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-bold text-slate-200 text-sm hover:text-cyan-400 cursor-pointer transition" onclick="markTaskDone('2-3')">6 syarat mutlak typography</h4>
+                                    <span class="text-[10px] font-mono text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800/80">Slide 8 - 13</span>
+                                </div>
+                                <ul class="mt-2 space-y-1.5 text-xs text-slate-400">
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> #1 Keterbacaan & kontras: teks terang di atas gelap atau sebaliknya, kontras minimal 71%</li>
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> #2 Hierarki visual: judul utama, subjudul, paragraf harus berbeda jelas secara visual</li>
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> #3 Penekanan: hanya satu elemen yang paling penting, jika semua menonjol maka tidak ada yang menonjol</li>
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> #4 Proximity: elemen yang berhubungan dikelompokkan, yang tidak berhubungan dipisahkan</li>
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> #5 Keseimbangan: simetris untuk kesan formal, asimetris untuk kesan dinamis & modern</li>
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> #6 Ruang napas: negative space bukan ruang kosong sia-sia, tapi alat fokus pembaca</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 2.4 -->
+                    <div class="py-5 syllabus-card" data-keywords="sintesis layout checklist publish figma fungsional">
+                        <div class="flex items-start gap-4">
+                            <button onclick="markTaskDone('2-4')" id="btn-done-2-4" class="w-8 h-8 rounded-full border-2 border-cyan-500/80 hover:bg-cyan-500/10 text-cyan-300 font-bold text-xs flex items-center justify-center transition flex-shrink-0">
+                                4
+                            </button>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-bold text-slate-200 text-sm hover:text-cyan-400 cursor-pointer transition" onclick="markTaskDone('2-4')">Sintesis: anatomi layout & checklist publish</h4>
+                                    <span class="text-[10px] font-mono text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800/80">Slide 14, 15</span>
+                                </div>
+                                <ul class="mt-2 space-y-1.5 text-xs text-slate-400">
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> Judul besar + Sans Serif untuk teks panjang, hierarki terbaca dalam 2 meter</li>
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> Checklist sebelum publish: fokus, anatomi, kontras, hierarki, ruang napas</li>
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> Praktik: redesign 1 konten nyata menggunakan checklist slide 15 sebagai standar</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 2.5 -->
+                    <div class="py-5 syllabus-card" data-keywords="tips trik trick gpt ai chatgpt prompt">
+                        <div class="flex items-start gap-4">
+                            <button onclick="markTaskDone('2-5')" id="btn-done-2-5" class="w-8 h-8 rounded-full border-2 border-cyan-500/80 hover:bg-cyan-500/10 text-cyan-300 font-bold text-xs flex items-center justify-center transition flex-shrink-0">
+                                5
+                            </button>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-bold text-slate-200 text-sm hover:text-cyan-400 cursor-pointer transition" onclick="markTaskDone('2-5')">Tips & trick typography</h4>
+                                    <span class="text-[10px] font-mono text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800/80">Sesi tambahan</span>
+                                </div>
+                                <ul class="mt-2 space-y-1.5 text-xs text-slate-400">
+                                    <li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">•</span> Trick typography menggunakan ChatGPT / AI lainnya</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- TAB 2: MATERI PEMBELAJARAN INTERAKTIF -->
+        <!-- ========================================================================= -->
+        <div id="panel-tab-materi" class="space-y-6 hidden">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Left Column: Course Selector & Slide list navigation -->
+                <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+                    <div>
+                        <label class="block text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-1.5">Pilih Modul Pembelajaran</label>
+                        <select id="course-selector" onchange="loadSelectedCourse()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-100 focus:outline-none focus:border-cyan-500 transition">
+                            <option value="desain">Modul 1: Desain Grafis & Tipografi 101</option>
+                            <option value="sinema">Modul 2: Buku Panduan Sinematografi</option>
+                        </select>
+                    </div>
+
+                    <div class="border-t border-slate-800 pt-3">
+                        <label class="block text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-2">Daftar Slide Presentasi</label>
+                        <div id="slide-nav-list" class="space-y-1 max-h-[380px] overflow-y-auto pr-1">
+                            <!-- Injected dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Deck Viewer -->
+                <div class="lg:col-span-8 space-y-4">
+                    
+                    <!-- Dynamic Slide Frame wrapper -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-1 shadow-2xl relative overflow-hidden">
+                        
+                        <!-- Slide controls header inside deck frame -->
+                        <div class="flex items-center justify-between px-5 py-3 border-b border-slate-800 text-xs text-slate-400">
+                            <span class="flex items-center gap-1.5 text-[11px] font-medium" id="deck-metadata">
+                                <i class="fa-solid fa-desktop text-cyan-400"></i> Slide Arena
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="navigateSlide(-1)" class="p-1.5 hover:bg-slate-800 rounded-lg text-slate-300 transition">
+                                    <i class="fa-solid fa-chevron-left"></i>
+                                </button>
+                                <span class="font-mono text-[11px]" id="slide-fraction">1 / 10</span>
+                                <button onclick="navigateSlide(1)" class="p-1.5 hover:bg-slate-800 rounded-lg text-slate-300 transition">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Active Slide viewport window -->
+                        <div id="slide-viewport" class="p-6 sm:p-8 min-h-[380px] sm:min-h-[460px] flex flex-col justify-between transition-all duration-300">
+                            <!-- Dynamic Content Rendered Here -->
+                        </div>
+
+                    </div>
+
+                    <!-- Contextual Slide Companion Widget Box -->
+                    <div id="slide-companion-panel" class="bg-gradient-to-r from-slate-900 to-slate-950 border border-slate-850 p-5 rounded-2xl">
+                        <!-- Extra custom controls injected by JS per slide -->
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Global Floating Footer Notification -->
+    <div id="toast-message" class="fixed bottom-6 right-6 z-50 bg-slate-900 border border-slate-800 px-4 py-3 rounded-xl text-xs text-slate-300 hidden items-center gap-2 shadow-xl animate-bounce">
+        <span class="text-emerald-400"><i class="fa-solid fa-circle-check"></i></span>
+        <span id="toast-text">Tugas selesai! Kemajuan disimpan.</span>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT CORE LOGIC -->
+    <!-- ========================================================================= -->
+    <script>
+        // --- STREAMING_CHUNK: Setting up comprehensive data dictionaries ---
+        
+        // Course: Desain Grafis 101 slides based on the uploaded slides
+        const DESAIN_COURSE = [
+            {
+                title: "Desain Grafis 101: Pengenalan",
+                type: "desain",
+                html: `
+                    <div class="bg-white text-slate-900 p-6 sm:p-8 rounded-2xl border-2 border-slate-200 relative shadow-md flex-1 flex flex-col justify-between">
+                        <div class="absolute top-4 right-4 sticky-note px-4 py-3 text-[11px] font-bold text-center">
+                            Tidak perlu<br>jago gambar!
+                        </div>
+                        <div class="space-y-4 my-auto">
+                            <span class="inline-block bg-blue-100 text-blue-700 text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">Tujuan (The Why)</span>
+                            <h3 class="text-2xl sm:text-3.5xl font-black tracking-tight leading-tight text-slate-950">
+                                Desain Grafis 101: Panduan Pemula untuk Visual yang Enak Dilihat
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-xl">
+                                Berhenti menebak-nebak. Pelajari kerangka dasar untuk mendesain presentasi, media sosial, dan dokumen seperti seorang profesional — tanpa perlu gelar sarjana desain.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-100 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                            <span class="flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded"><i class="fa-solid fa-cube text-blue-500"></i> Elemen (The Tools)</span>
+                            <span class="flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded"><i class="fa-solid fa-gavel text-orange-500"></i> Prinsip (The Rules)</span>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <h5 class="text-xs font-bold text-slate-200 uppercase tracking-widest mb-1">Catatan Instruktur</h5>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Slide ini mendefinisikan fundamental utama. Ingat, desain yang sukses bukan soal membuat dekorasi artistik rumit, tapi bagaimana audiens mencerna informasi dengan nyaman tanpa hambatan.
+                    </p>
+                `
+            },
+            {
+                title: "Mitos vs Fakta Desain",
+                type: "desain",
+                html: `
+                    <div class="space-y-5 flex-1 flex flex-col justify-center">
+                        <h3 class="text-xl font-extrabold text-slate-100">Desain Bukan Sekedar Bikin Cantik</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl flex flex-col justify-between relative">
+                                <div class="absolute top-2 right-2 text-rose-500 text-lg font-black"><i class="fa-solid fa-times-circle"></i></div>
+                                <div>
+                                    <h4 class="text-xs font-bold uppercase text-slate-400 tracking-wider mb-2">Mitos Desain</h4>
+                                    <div class="h-28 bg-slate-950 border border-slate-850 rounded-lg flex items-center justify-center overflow-hidden relative">
+                                        <!-- Splatter abstract artwork with red X -->
+                                        <div class="absolute inset-0 opacity-20 bg-cover bg-center" style="background-image: url('https://placehold.co/300x150/ff0055/ffffff?text=Abstract+Splatter')"></div>
+                                        <i class="fa-solid fa-ban text-rose-500 text-5xl z-10"></i>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 mt-3">Desain hanyalah tentang estetika murni dan menambahkan hiasan/dekorasi visual yang tidak fungsional.</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-cyan-950/20 border-2 border-cyan-500/30 p-4 rounded-xl flex flex-col justify-between">
+                                <div>
+                                    <span class="text-[9px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded">Fakta Desain</span>
+                                    <h4 class="text-xs font-bold text-slate-200 mt-2">Komunikasi Fungsional</h4>
+                                    <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
+                                        Tujuan akhir desain adalah menyampaikan pesan dengan efisien. 4 pilar kunci fungsionalitas:
+                                    </p>
+                                    <ul class="mt-2 space-y-1 text-[11px] text-slate-300 font-medium">
+                                        <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-cyan-400 text-xs"></i> Keterbacaan (Readability)</li>
+                                        <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-cyan-400 text-xs"></i> Struktur (Structure)</li>
+                                        <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-cyan-400 text-xs"></i> Simpel (Simplicity)</li>
+                                        <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-cyan-400 text-xs"></i> Memorable</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <h5 class="text-xs font-bold text-slate-200 uppercase tracking-widest mb-1">Aspek Fundamental</h5>
+                    <p class="text-xs text-slate-400">Gunakan prinsip ini sebagai filter mandiri setiap kali Anda merancang tata letak visual apa pun.</p>
+                `
+            },
+            {
+                title: "5 Elemen Desain (Kotak Perkakas)",
+                type: "desain",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-xl font-extrabold text-slate-100">Kotak Perkakas Anda (5 Elemen Desain)</h3>
+                        
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                            <div class="bg-blue-600 border border-blue-500 p-3 rounded-xl shadow-lg relative cursor-pointer group hover:scale-[1.03] transition">
+                                <span class="absolute top-2 right-2 text-white bg-blue-700 rounded-full px-1.5 py-0.5 text-[8px] font-black tracking-widest">90% FOCUS</span>
+                                <div class="text-2xl font-black text-white mt-1">Aa</div>
+                                <h4 class="text-xs font-black text-white mt-4">Teks (Tipografi)</h4>
+                                <p class="text-[9px] text-blue-100 mt-1">Memakan porsi perhatian visual terbesar.</p>
+                            </div>
+
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl hover:border-slate-700 transition">
+                                <i class="fa-regular fa-image text-slate-400 text-xl"></i>
+                                <h4 class="text-xs font-bold text-slate-200 mt-4">Gambar</h4>
+                                <p class="text-[9px] text-slate-500 mt-1">Membangun emosi & menarik perhatian.</p>
+                            </div>
+
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl hover:border-slate-700 transition">
+                                <i class="fa-solid fa-circle-nodes text-slate-400 text-xl"></i>
+                                <h4 class="text-xs font-bold text-slate-200 mt-4">Bentuk (Shape)</h4>
+                                <p class="text-[9px] text-slate-500 mt-1">Struktur dasar: kotak kaku vs bulat santai.</p>
+                            </div>
+
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl hover:border-slate-700 transition">
+                                <i class="fa-solid fa-palette text-slate-400 text-xl"></i>
+                                <h4 class="text-xs font-bold text-slate-200 mt-4">Warna</h4>
+                                <p class="text-[9px] text-slate-500 mt-1">Menciptakan mood dan kontras tinggi.</p>
+                            </div>
+
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl hover:border-slate-700 transition">
+                                <i class="fa-solid fa-arrows-alt text-slate-400 text-xl"></i>
+                                <h4 class="text-xs font-bold text-slate-200 mt-4">Ruang (Space)</h4>
+                                <p class="text-[9px] text-slate-500 mt-1">Memberi ruang napas agar tidak sesak.</p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <h5 class="text-xs font-bold text-slate-200 uppercase tracking-widest mb-1">Tipografi adalah Kunci</h5>
+                    <p class="text-xs text-slate-400">Menurut riset, hampir <strong>90% visual konten</strong> bergantung penuh pada kejelasan teks Anda.</p>
+                `
+            },
+            {
+                title: "Matriks Font & Nada Suara",
+                type: "desain",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-lg font-extrabold text-slate-100">Nada Suara Visual: Matriks Font</h3>
+                        <p class="text-[11px] text-slate-400">Jangan gunakan font "badut" / dekoratif berlebih untuk dokumen formal profesional!</p>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-slate-800 bg-slate-950 text-slate-400 font-bold">
+                                        <th class="p-2.5 rounded-l-lg">Jenis Font</th>
+                                        <th class="p-2.5">Kesan & Karakter</th>
+                                        <th class="p-2.5 rounded-r-lg">Contoh Rekomendasi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800/60">
+                                    <tr class="hover:bg-slate-800/20">
+                                        <td class="p-2.5 font-serif font-bold text-slate-200">Serif</td>
+                                        <td class="p-2.5 text-slate-400">Tradisional, profesional, elegan, tepercaya (cetak).</td>
+                                        <td class="p-2.5 text-cyan-400 font-mono text-[11px]">Times New Roman, Georgia</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-800/20 bg-cyan-950/10 border-y border-cyan-900/30">
+                                        <td class="p-2.5 font-sans font-black text-cyan-300">Sans Serif</td>
+                                        <td class="p-2.5 text-slate-300">Modern, bersih, ramah. Termudah dibaca di layar digital.</td>
+                                        <td class="p-2.5 text-cyan-400 font-mono text-[11px]">Montserrat, Poppins, Arial</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-800/20">
+                                        <td class="p-2.5 italic text-slate-200" style="font-family: 'Georgia', serif;">Script</td>
+                                        <td class="p-2.5 text-slate-400">Personal, akrab, undangan, elegan. Hindari teks panjang.</td>
+                                        <td class="p-2.5 text-cyan-400 font-mono text-[11px]">Freestyle Script, Pacifico</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-800/20">
+                                        <td class="p-2.5 font-extrabold uppercase tracking-wide text-slate-200">Display</td>
+                                        <td class="p-2.5 text-slate-400">Unik, mencolok, hanya khusus judul pendek dekoratif.</td>
+                                        <td class="p-2.5 text-cyan-400 font-mono text-[11px]">Joker, Impact</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <div class="flex items-center gap-3">
+                        <span class="p-1.5 bg-cyan-500/10 rounded-lg text-cyan-400 text-xs"><i class="fa-solid fa-lightbulb"></i></span>
+                        <p class="text-xs text-slate-300 font-semibold">Sans Serif adalah pilihan paling aman bagi pemula untuk platform digital!</p>
+                    </div>
+                `
+            },
+            {
+                title: "Anatomi Garis Panduan Teks",
+                type: "desain",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-xl font-extrabold text-slate-100">Anatomi Teks: Garis Panduan Tak Kasat Mata</h3>
+                        
+                        <!-- Dynamic SVG Anatomy visualization -->
+                        <div class="bg-slate-950 border border-slate-850 p-4 rounded-xl relative overflow-hidden flex flex-col items-center">
+                            <svg width="100%" height="160" viewBox="0 0 500 160" class="max-w-md">
+                                <!-- Guide lines -->
+                                <line x1="10" y1="30" x2="490" y2="30" stroke="#f43f5e" stroke-dasharray="4" stroke-width="1.5" />
+                                <text x="15" y="25" fill="#f43f5e" font-size="9" font-family="monospace">Cap Line (Garis Puncak)</text>
+                                
+                                <line x1="10" y1="65" x2="490" y2="65" stroke="#3b82f6" stroke-dasharray="4" stroke-width="1.5" />
+                                <text x="15" y="60" fill="#3b82f6" font-size="9" font-family="monospace">X-Height (Tinggi X kecil)</text>
+
+                                <line x1="10" y1="110" x2="490" y2="110" stroke="#10b981" stroke-width="2" />
+                                <text x="15" y="125" fill="#10b981" font-size="9" font-family="monospace">Baseline (Garis Dasar Huruf Duduk)</text>
+
+                                <line x1="10" y1="145" x2="490" y2="145" stroke="#a855f7" stroke-dasharray="4" stroke-width="1.5" />
+                                <text x="15" y="142" fill="#a855f7" font-size="9" font-family="monospace">Descender Line</text>
+
+                                <!-- Text representation -->
+                                <text x="100" y="110" font-size="90" font-family="sans-serif" font-weight="900" fill="#ffffff" letter-spacing="4">Tipografi</text>
+                            </svg>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <h5 class="text-xs font-bold text-slate-200 uppercase tracking-widest mb-1">Takeaway Rahasia</h5>
+                    <p class="text-xs text-slate-400">
+                        Font dengan jarak yang jauh antara <strong>Baseline</strong> dan <strong>Cap Line</strong> akan memberikan kesan megah, mewah, dan eksklusif (seperti tata letak majalah mode ternama).
+                    </p>
+                `
+            },
+            {
+                title: "Mengatur Spacing (Interactive Playground)",
+                type: "desain",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base font-extrabold text-slate-100">Spacing: Rahasia Kenyamanan Membaca</h3>
+                            <span class="px-2 py-0.5 bg-amber-500/10 text-amber-300 border border-amber-500/20 rounded text-[9px] font-bold uppercase tracking-wider">Coba Sendiri!</span>
+                        </div>
+                        
+                        <!-- Interactive text preview box -->
+                        <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl min-h-[140px] flex flex-col justify-center overflow-hidden">
+                            <div class="border-b border-slate-800 pb-2 mb-2">
+                                <h4 class="text-xs font-extrabold uppercase tracking-wide text-cyan-400" id="live-spacing-title">W A S P A D A</h4>
+                            </div>
+                            <p class="text-xs text-slate-300 transition-all duration-150 leading-relaxed" id="live-spacing-paragraph">
+                                Leading (jarak baris) yang terlalu rapat membuat teks bertumpuk dan sangat sulit untuk diproses oleh mata pembaca. Jarak baris ideal minimal bernilai 125% dari ukuran font paragraf.
+                            </p>
+                        </div>
+
+                        <!-- Spacing Interactive Controls -->
+                        <div class="grid grid-cols-2 gap-4 bg-slate-900/60 p-3 rounded-xl border border-slate-800/80">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 font-bold uppercase mb-1">Leading (Jarak Baris)</label>
+                                <input type="range" min="1.0" max="2.4" step="0.1" value="1.5" id="slider-leading" oninput="updateSpacingDemos()" class="w-full accent-cyan-400 h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                                <span class="text-[9px] text-cyan-400 font-mono block mt-1" id="val-leading">1.5x (Normal)</span>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 font-bold uppercase mb-1">Tracking (Jarak Huruf)</label>
+                                <input type="range" min="-1" max="12" step="1" value="1" id="slider-tracking" oninput="updateSpacingDemos()" class="w-full accent-cyan-400 h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                                <span class="text-[9px] text-cyan-400 font-mono block mt-1" id="val-tracking">1px</span>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <div class="space-y-1">
+                        <h5 class="text-xs font-bold text-slate-200">Aturan Spacing Emas</h5>
+                        <p class="text-[11px] text-slate-400">
+                            <strong>Judul besar</strong> membutuhkan jarak huruf (tracking) rapat. Sebaliknya, <strong>teks paragraf kecil</strong> memerlukan leading lebih longgar agar mata tidak lelah.
+                        </p>
+                    </div>
+                `
+            },
+            {
+                title: "Ukuran Absolut vs Fleksibel",
+                type: "desain",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-xl font-extrabold text-slate-100">Anatomi Ukuran: Absolut vs Fleksibel</h3>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl flex flex-col justify-between">
+                                <div>
+                                    <h4 class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-2">Ukuran Absolut (Cetak)</h4>
+                                    <div class="text-lg font-black text-slate-200">Point (pt) / Pixel (px)</div>
+                                    <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">
+                                        Ukuran kaku dan tidak bisa menyesuaikan diri dengan preferensi layar atau resolusi zoom di perangkat modern. Sangat pas hanya untuk media fisik / cetak kertas.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="bg-cyan-950/20 border border-cyan-500/30 p-4 rounded-xl flex flex-col justify-between">
+                                <div>
+                                    <h4 class="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">Ukuran Fleksibel (Digital/Web)</h4>
+                                    <div class="text-lg font-black text-slate-200">EM / REM</div>
+                                    <p class="text-[11px] text-slate-300 mt-2 leading-relaxed">
+                                        Skala proporsional relatif. Jika audiens melakukan zoom-in di ponsel, teks akan otomatis beradaptasi tanpa pecah ataupun merusak susunan grid.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <div class="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl">
+                        <p class="text-[11px] text-slate-300"><strong>Mendesain untuk layar?</strong> Selalu biasakan berpikir dalam proporsi adaptif, bukan sekadar memaksakan angka pasti pixel kaku.</p>
+                    </div>
+                `
+            },
+            {
+                title: "Syarat Mutlak #1: Keterbacaan & Kontras",
+                type: "desain",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base font-extrabold text-slate-100">Syarat #1: Keterbacaan & Kontras</h3>
+                            <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold uppercase">7:1 Minimal</span>
+                        </div>
+
+                        <!-- Interactive contrast demonstration -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-[#444] border border-slate-700 p-4 rounded-xl text-center flex flex-col justify-center min-h-[120px] relative">
+                                <span class="absolute top-2 right-2 text-rose-500 bg-rose-500/10 rounded-full px-2 py-0.5 text-[9px] font-bold">SALAH - SANGAT BURUK</span>
+                                <p class="text-[#555] text-xs font-semibold leading-relaxed">
+                                    Kontras warna buruk membuat mata bekerja keras membaca informasi. Pesan Anda gagal disampaikan.
+                                </p>
+                            </div>
+
+                            <div class="bg-[#000] border-2 border-emerald-500/30 p-4 rounded-xl text-center flex flex-col justify-center min-h-[120px] relative">
+                                <span class="absolute top-2 right-2 text-emerald-400 bg-emerald-500/10 rounded-full px-2 py-0.5 text-[9px] font-bold">BENAR - JERNIH</span>
+                                <p class="text-[#fff] text-xs font-semibold leading-relaxed">
+                                    Teks putih terang di atas hitam solid. Perbedaan kontras ekstrem membuat proses pemindaian mata super jernih.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <h5 class="text-xs font-bold text-slate-200 mb-1">Rasio Keterbacaan</h5>
+                    <p class="text-xs text-slate-400">Mata manusia menyukai perbedaan ekstrim. Pastikan teks kontras tinggi minimal bernilai <strong>71%</strong> kontras terhadap warna latar.</p>
+                `
+            },
+            {
+                title: "Syarat Mutlak #2 & #3: Hierarki & Penekanan",
+                type: "desain",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-base font-extrabold text-slate-100">Syarat #2 & #3: Tangga Hierarki & Penekanan</h3>
+                        
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-850 space-y-3">
+                            <div class="border-b border-slate-800 pb-2">
+                                <h4 class="text-2xl font-black text-slate-100">JUDUL UTAMA TERBESAR</h4>
+                                <span class="text-[9px] text-cyan-400 font-mono tracking-wider">Langkah 1: Menarik Perhatian Pertama</span>
+                            </div>
+                            <div class="border-b border-slate-800 pb-2">
+                                <h5 class="text-sm font-bold text-slate-300">Subjudul Berukuran Sedang</h5>
+                                <span class="text-[9px] text-cyan-400 font-mono tracking-wider">Langkah 2: Menambahkan Konteks Detail</span>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">
+                                    Teks paragraf isi terkecil. Menggunakan ketebalan tipis agar mata pembaca tidak lelah saat membaca informasi penjelas yang cukup panjang.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <div class="p-3 bg-amber-500/15 border border-amber-500/20 rounded-xl">
+                        <p class="text-xs text-amber-200"><strong>Golden Rule Penekanan:</strong> Jika semua elemen menonjol, maka tidak ada satu pun yang menonjol. Berikan aksen kontras warna <em>hanya</em> pada 1 kata/poin kunci saja.</p>
+                    </div>
+                `
+            },
+            {
+                title: "Syarat Mutlak #4 & #5: Proximity & Keseimbangan",
+                type: "desain",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-base font-extrabold text-slate-100">Syarat #4 & #5: Kedekatan & Pola Keseimbangan</h3>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-850">
+                                <h4 class="text-xs font-bold text-slate-300 uppercase mb-3"><i class="fa-solid fa-shapes text-cyan-400 mr-1.5"></i> Proximity (Kedekatan)</h4>
+                                <p class="text-[10px] text-slate-400 leading-relaxed">
+                                    Otak manusia secara otomatis menyatukan kelompok-kelompok yang didekatkan secara fisik. Kelompokkan elemen sejenis dan buat jeda jarak renggang untuk pemisah.
+                                </p>
+                            </div>
+
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-850">
+                                <h4 class="text-xs font-bold text-slate-300 uppercase mb-3"><i class="fa-solid fa-balance-scale text-cyan-400 mr-1.5"></i> Keseimbangan</h4>
+                                <p class="text-[10px] text-slate-400 leading-relaxed">
+                                    <strong>Simetris:</strong> Memberikan kesan damai, kaku, formal, dan mapan. <br>
+                                    <strong>Asimetris:</strong> Memberikan kesan modern, dinamis, artistik, dan menggerakkan fokus.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <h5 class="text-xs font-bold text-slate-200 mb-1">Psikologi Gestalt</h5>
+                    <p class="text-xs text-slate-400">Pola pengelompokan yang jelas menghemat waktu pemrosesan kognitif audiens Anda.</p>
+                `
+            },
+            {
+                title: "Syarat Mutlak #6: Ruang Napas (Negative Space)",
+                type: "desain",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-base font-extrabold text-slate-100">Syarat #6: Ruang Napas (Negative Space)</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Sesak / Bad space simulation -->
+                            <div class="bg-slate-950 p-4 rounded-xl border-2 border-rose-500/30 flex flex-col justify-center min-h-[140px] text-center relative">
+                                <span class="absolute top-1 right-2 text-[8px] font-black text-rose-500 uppercase tracking-widest">SALAH - SESAK</span>
+                                <h4 class="text-xs font-bold text-slate-100">TEKSSESAKTANPASPASEE</h4>
+                                <p class="text-[10px] text-slate-500 mt-1 leading-none">Loremipsumdolorsitametconsecteturadipisicingelitseddoeiusmodtemporincididuntutlabore.</p>
+                                <div class="mt-2 bg-slate-900 h-6 rounded flex items-center justify-center text-[10px] text-slate-500">GAMBARBESAR</div>
+                            </div>
+
+                            <!-- Bernapas / Good space simulation -->
+                            <div class="bg-slate-950 p-4 rounded-xl border-2 border-emerald-500/30 flex flex-col justify-center min-h-[140px] text-center relative">
+                                <span class="absolute top-1 right-2 text-[8px] font-black text-emerald-400 uppercase tracking-widest">BENAR - BERNAPAS</span>
+                                <h4 class="text-sm font-bold text-slate-100 tracking-wide">Teks Saling Bernapas</h4>
+                                <p class="text-[10px] text-slate-400 mt-2 leading-relaxed px-2">
+                                    Margin lebar yang seimbang di sekeliling elemen memberikan kenyamanan visual bagi audiens Anda untuk memilah informasi utama.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <div class="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl">
+                        <p class="text-xs text-slate-300"><strong>Ingat:</strong> Area kosong bukan berarti area terbuang percuma. Area kosong adalah pembimbing fokus mata yang berharga.</p>
+                    </div>
+                `
+            },
+            {
+                title: "Sintesis Layout Sempurna & Checklist",
+                type: "desain",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-base font-extrabold text-slate-100">Checklist Final Sebelum Publish</h3>
+                        
+                        <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-xs space-y-2.5">
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" checked class="accent-cyan-400 rounded">
+                                <span class="text-slate-300"><strong>Fokus Fungsi:</strong> Informasi penting langsung terbaca & tidak tertutup hiasan kaku.</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" checked class="accent-cyan-400 rounded">
+                                <span class="text-slate-300"><strong>Amankan Tipografi:</strong> Menggunakan Sans Serif untuk teks panjang harian.</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" checked class="accent-cyan-400 rounded">
+                                <span class="text-slate-300"><strong>Uji Kontras:</strong> Perbedaan warna latar vs teks jernih minimal 71%.</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" checked class="accent-cyan-400 rounded">
+                                <span class="text-slate-300"><strong>Cek Tangga Hierarki:</strong> Judul besar mencolok terbaca dari jarak 2 meter.</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" checked class="accent-cyan-400 rounded">
+                                <span class="text-slate-300"><strong>Beri Ruang Napas:</strong> Memiliki margin kosong yang lega di seluruh batas tepi.</span>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <h5 class="text-xs font-bold text-slate-200 mb-1">Motivasi Desain</h5>
+                    <p class="text-xs text-slate-400">"Desain hebat tidak terlihat seperti sedang berusaha keras. Desain hebat membuat pesan Anda mustahil untuk diabaikan."</p>
+                `
+            }
+        ];
+
+        // Course: Sinematografi slides based on the uploaded slides
+        const SINEMA_COURSE = [
+            {
+                title: "Buku Panduan Sinematografi",
+                type: "sinema",
+                html: `
+                    <div class="bg-[#1e2426] p-6 sm:p-8 rounded-2xl border border-slate-700 flex flex-col justify-between flex-1 relative camera-noise">
+                        <div class="absolute top-4 right-4 flex items-center gap-1.5 text-[10px] font-mono text-rose-500 font-bold bg-black/60 px-2 py-1 rounded">
+                            <span class="h-2 w-2 rounded-full bg-rose-500 animate-pulse"></span> REC
+                        </div>
+                        <div class="my-auto text-center space-y-4">
+                            <span class="inline-block border border-cyan-400/30 text-cyan-400 text-[9px] font-mono tracking-widest uppercase bg-cyan-950/20 px-3 py-1 rounded-md">Digital Playbook</span>
+                            <h2 class="text-2.5xl sm:text-3.5xl font-black text-white tracking-wider uppercase" style="font-family: 'JetBrains Mono', monospace;">Buku Panduan Sinematografi</h2>
+                            <p class="text-xs text-slate-300 max-w-lg mx-auto font-mono">
+                                Menguasai Mode Manual & Penceritaan Visual. Transisi dari mode Auto menuju kontrol sinematik penuh.
+                            </p>
+                        </div>
+                        <div class="flex justify-between text-[9px] font-mono text-slate-500 border-t border-slate-800 pt-4 uppercase">
+                            <span>ISO: BASE</span>
+                            <span>WB: AUTO</span>
+                            <span>SENSITIVITY: HIGH</span>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <h5 class="text-xs font-bold text-slate-200 uppercase tracking-widest mb-1">Misi Buku Panduan</h5>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Modul ini dirancang untuk mengajarkan bagaimana kamera mengumpulkan cahaya secara manual serta menggunakan pergerakan lensa sebagai penutur emosi yang terukur.
+                    </p>
+                `
+            },
+            {
+                title: "Tiga Pilar Penguasaan Kamera",
+                type: "sinema",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-lg font-mono font-bold text-slate-100 uppercase tracking-wide">Tiga Pilar Penguasaan Kamera</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl flex flex-col justify-between">
+                                <div>
+                                    <div class="text-xs font-mono text-slate-500 bg-slate-950 px-2 py-0.5 rounded inline-block">PILAR 1</div>
+                                    <h4 class="text-xs font-bold text-slate-200 mt-2">Mesin (Kamera & Format)</h4>
+                                    <p class="text-[10px] text-slate-400 mt-1">Menguasai sistem hardware, dynamic range, resolusi, serta laju frame rate (FPS).</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl flex flex-col justify-between">
+                                <div>
+                                    <div class="text-xs font-mono text-slate-500 bg-slate-950 px-2 py-0.5 rounded inline-block">PILAR 2</div>
+                                    <h4 class="text-xs font-bold text-amber-300 mt-2">Matematika Cahaya</h4>
+                                    <p class="text-[10px] text-slate-400 mt-1">Mengendalikan segitiga exposure (Aperture, Shutter Speed, ISO) menuju titik nol seimbang.</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl flex flex-col justify-between">
+                                <div>
+                                    <div class="text-xs font-mono text-slate-500 bg-slate-950 px-2 py-0.5 rounded inline-block">PILAR 3</div>
+                                    <h4 class="text-xs font-bold text-rose-400 mt-2">Kanvas Visual</h4>
+                                    <p class="text-[10px] text-slate-400 mt-1">Menerjemahkan emosi adegan menggunakan variasi type of shot & movement kamera.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <h5 class="text-xs font-bold text-slate-200 mb-1">Ketiga Pilar Saling Terikat</h5>
+                    <p class="text-xs text-slate-400">Untuk menjadi sutradara atau videografer ulung, Anda wajib memadukan ketiga aspek teknis ini secara harmonis.</p>
+                `
+            },
+            {
+                title: "Anatomi Mesin: DSLR vs Mirrorless",
+                type: "sinema",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-base font-mono font-bold text-slate-100">Anatomi DSLR vs Mirrorless</h3>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- DSLR card -->
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between min-h-[140px] relative overflow-hidden">
+                                <div>
+                                    <div class="text-[10px] font-mono text-rose-400 bg-rose-950/20 px-2 py-0.5 rounded inline-block">SISTEM CERMIN MEKANIS</div>
+                                    <h4 class="text-xs font-extrabold text-slate-200 mt-2">DSLR</h4>
+                                    <p class="text-[10px] text-slate-400 mt-1 leading-relaxed">
+                                        Memantulkan cahaya fisik menggunakan cermin mekanis miring 45 derajat ke jendela bidik optik. Bodi lebih besar & memiliki jeda waktu jepret.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Mirrorless card -->
+                            <div class="bg-cyan-950/10 p-4 rounded-xl border-2 border-cyan-500/20 flex flex-col justify-between min-h-[140px] relative overflow-hidden">
+                                <div>
+                                    <div class="text-[10px] font-mono text-cyan-300 bg-cyan-950/30 px-2 py-0.5 rounded inline-block">CAHAYA LANGSUNG KE SENSOR</div>
+                                    <h4 class="text-xs font-extrabold text-slate-200 mt-2">Mirrorless</h4>
+                                    <p class="text-[10px] text-slate-300 mt-1 leading-relaxed">
+                                        Cermin dibuang. Cahaya langsung mengenai sensor digital secara real-time. Bodi ringkas, visualisasi live histogram, EVF super cepat.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <div class="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl">
+                        <p class="text-xs text-slate-300"><strong>Keuntungan Mirrorless:</strong> Apa yang Anda lihat langsung di layar adalah apa yang akan terekam di file final Anda (WYSIWYG).</p>
+                    </div>
+                `
+            },
+            {
+                title: "Fondasi Digital: Resolusi & Frame Rate",
+                type: "sinema",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-base font-mono font-bold text-slate-100 uppercase tracking-wide">Fondasi Resolusi & Frame Rate (FPS)</h3>
+                        
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl text-center">
+                                <div class="text-lg font-black text-cyan-300 font-mono">24 FPS</div>
+                                <h4 class="text-[10px] font-bold text-slate-200 mt-1 uppercase">Cinematic Choice</h4>
+                                <p class="text-[9px] text-slate-500 mt-1">Standar film Hollywood. Gerakan alami seperti mata manusia.</p>
+                            </div>
+                            
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl text-center">
+                                <div class="text-lg font-black text-slate-200 font-mono">30 FPS</div>
+                                <h4 class="text-[10px] font-bold text-slate-200 mt-1 uppercase">Social Media</h4>
+                                <p class="text-[9px] text-slate-500 mt-1">Standar broadcast harian TV & media sosial.</p>
+                            </div>
+
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl text-center">
+                                <div class="text-lg font-black text-amber-400 font-mono">60+ FPS</div>
+                                <h4 class="text-[10px] font-bold text-slate-200 mt-1 uppercase">Slow Motion</h4>
+                                <p class="text-[9px] text-slate-500 mt-1">Merekam gerakan super cepat agar bisa diperlambat dengan mulus.</p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <h5 class="text-xs font-bold text-slate-200 mb-1">Rekomendasi Pemilihan</h5>
+                    <p class="text-xs text-slate-400">Gunakan <strong>1080p 24fps</strong> untuk efisiensi penyimpanan & kesan film. Rekam di <strong>4K 60fps</strong> hanya jika Anda butuh melakukan crop visual pasca editing / slow motion terarah.</p>
+                `
+            },
+            {
+                title: "Segitiga Exposure (Live Simulator)",
+                type: "sinema",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-mono font-bold text-slate-100">SEGITIGA EXPOSURE SIMULATOR</h3>
+                            <span class="px-2 py-0.5 bg-amber-500/10 text-amber-300 border border-amber-500/20 rounded text-[9px] font-mono font-bold uppercase tracking-wider">Live Viewfinder</span>
+                        </div>
+
+                        <!-- Mock Camera Viewfinder simulating exposure settings in real-time -->
+                        <div class="relative bg-black rounded-2xl h-44 overflow-hidden border border-slate-700 flex items-center justify-center">
+                            <!-- Live Camera Overlay -->
+                            <div class="absolute inset-0 z-10 p-3 flex flex-col justify-between border-2 border-slate-800 pointer-events-none text-white font-mono text-[9px] uppercase">
+                                <div class="flex justify-between items-start">
+                                    <span>[ 1080p 24fps ]</span>
+                                    <span class="text-rose-500 flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse"></span> LIVE</span>
+                                </div>
+                                <div class="flex justify-between items-end">
+                                    <span>F: <span id="view-aperture">1.8</span></span>
+                                    <span>SHUTTER: <span id="view-shutter">1/50</span></span>
+                                    <span>ISO: <span id="view-iso">100</span></span>
+                                </div>
+                            </div>
+
+                            <!-- Live Background Blur simulating Aperture -->
+                            <div id="viewfinder-bg" class="absolute inset-0 bg-cover bg-center transition-all duration-300" style="background-image: url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&q=80')"></div>
+                            
+                            <!-- Running runner silhouette simulating Shutter Speed blur -->
+                            <div id="viewfinder-runner" class="relative z-10 bg-black/40 text-white font-bold p-3 rounded-lg border border-white/20 text-center select-none backdrop-blur-[1px]">
+                                <i class="fa-solid fa-person-running text-3xl mb-1 block" id="runner-icon"></i>
+                                <span class="text-[8px] uppercase tracking-wider block">Motion: <span id="runner-motion">Natural</span></span>
+                            </div>
+
+                            <!-- Noise grain overlay simulating high ISO -->
+                            <div id="viewfinder-noise" class="absolute inset-0 opacity-0 bg-white/5 pointer-events-none camera-noise z-20 transition-all duration-300"></div>
+                            
+                            <!-- Brightness overlay -->
+                            <div id="viewfinder-brightness" class="absolute inset-0 bg-black opacity-40 z-15 transition-all duration-300 pointer-events-none"></div>
+                        </div>
+
+                        <!-- Interactive Exposure sliders -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950 p-3 rounded-xl border border-slate-850">
+                            <div>
+                                <label class="block text-[8px] font-mono text-slate-400 uppercase font-bold mb-1">Aperture (Blur Belakang)</label>
+                                <input type="range" min="1.4" max="22" step="1.4" value="1.8" id="slider-aperture" oninput="updateExposureSimulator()" class="w-full accent-cyan-400 h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                                <span class="text-[9px] font-mono text-cyan-400 block mt-1" id="lbl-aperture">f/1.8</span>
+                            </div>
+                            <div>
+                                <label class="block text-[8px] font-mono text-slate-400 uppercase font-bold mb-1">Shutter (Gerakan Blur)</label>
+                                <input type="range" min="15" max="2000" step="50" value="50" id="slider-shutter" oninput="updateExposureSimulator()" class="w-full accent-cyan-400 h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                                <span class="text-[9px] font-mono text-cyan-400 block mt-1" id="lbl-shutter">1/50s</span>
+                            </div>
+                            <div>
+                                <label class="block text-[8px] font-mono text-slate-400 uppercase font-bold mb-1">ISO (Bintik Noise)</label>
+                                <input type="range" min="100" max="6400" step="100" value="100" id="slider-iso" oninput="updateExposureSimulator()" class="w-full accent-cyan-400 h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                                <span class="text-[9px] font-mono text-cyan-400 block mt-1" id="lbl-iso">ISO 100</span>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <!-- Exposure indicator meter -->
+                    <div class="flex items-center justify-between border-t border-slate-800 pt-3">
+                        <span class="text-xs font-mono text-slate-300">Indikator Exposure Meter:</span>
+                        <div class="flex items-center gap-1.5 bg-black px-3 py-1.5 rounded-lg border border-slate-800">
+                            <span class="text-[10px] font-mono text-slate-500">-3</span>
+                            <span class="text-[10px] font-mono text-slate-500">-2</span>
+                            <span class="text-[10px] font-mono text-slate-500">-1</span>
+                            <span class="text-xs font-mono font-bold bg-emerald-500 text-black px-1.5 py-0.5 rounded" id="exposure-meter-badge">[0]</span>
+                            <span class="text-[10px] font-mono text-slate-500">+1</span>
+                            <span class="text-[10px] font-mono text-slate-500">+2</span>
+                            <span class="text-[10px] font-mono text-slate-500">+3</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Sintesis Cahaya & ND Filter",
+                type: "sinema",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-base font-mono font-bold text-slate-100 uppercase tracking-wide">Sintesis Cahaya di Luar Ruangan</h3>
+                        
+                        <div class="bg-slate-950 border border-slate-850 p-4 rounded-xl space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-rose-400">Skenario Konflik Terik Siang:</span>
+                                <span class="px-2 py-0.5 bg-rose-500/10 text-rose-400 border border-rose-500/20 rounded text-[9px] font-mono uppercase">Overexposed [+3]</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Anda ingin merekam latar belakang super blur (membutuhkan <code class="text-cyan-400 font-mono">f/1.8</code>) dan gerakan natural (<code class="text-cyan-400 font-mono">1/50s</code>), namun matahari terlalu terik sehingga seluruh gambar menjadi terbakar putih hangus. Anda dilarang mempercepat Shutter Speed!
+                            </p>
+                            
+                            <div class="border-t border-slate-800 pt-3 flex items-center gap-3">
+                                <div class="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-lg text-lg"><i class="fa-solid fa-glasses"></i></div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-200">Solusi Hardware: Pasang ND Filter (Neutral Density)</h4>
+                                    <p class="text-[10px] text-slate-400 leading-relaxed mt-0.5">
+                                        ND Filter berfungsi bagaikan "kacamata hitam" untuk lensa Anda. ND Filter meredam intensitas cahaya berlebih agar Anda bebas merekam di f/1.8 dan 1/50s di bawah siang terik.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <h5 class="text-xs font-bold text-slate-200 mb-1">Rekomendasi Esensial</h5>
+                    <p class="text-xs text-slate-400">Selalu miliki ND filter variabel di dalam tas kamera Anda jika sering melakukan proses syuting luar ruangan.</p>
+                `
+            },
+            {
+                title: "Warna & Mood: White Balance & Log",
+                type: "sinema",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-base font-mono font-bold text-slate-100 uppercase tracking-wide">Warna & Mood: White Balance & Log Profile</h3>
+                        
+                        <div class="space-y-3">
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl">
+                                <h4 class="text-xs font-bold text-amber-300 font-mono">White Balance (Kelvin)</h4>
+                                <p class="text-[10px] text-slate-400 leading-relaxed mt-1">
+                                    Kalibrasi warna putih. Contoh: <code class="text-cyan-400 font-mono">5600K</code> untuk cahaya siang alami (matahari), <code class="text-cyan-400 font-mono">3200K</code> untuk mengimbangi lampu tungsten kekuningan agar warna kulit tetap natural.
+                                </p>
+                            </div>
+
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl">
+                                <h4 class="text-xs font-bold text-cyan-300 font-mono">Log Profile (S-Log, C-Log)</h4>
+                                <p class="text-[10px] text-slate-400 leading-relaxed mt-1">
+                                    Merekam format video flat/pucat. Log profile sengaja membuang kontras visual saat syuting guna mengamankan dynamic range maksimal, wajib dipulihkan lewat proses <em>Color Grading</em> saat editing.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <h5 class="text-xs font-bold text-slate-200 mb-1">Aturan Praktis</h5>
+                    <p class="text-xs text-slate-400">Atur exposure di <code class="text-cyan-400 font-mono">[+1]</code> atau <code class="text-cyan-400 font-mono">[+2]</code> saat syuting menggunakan format Log untuk meminimalisir bintik noise di area bayangan gelap.</p>
+                `
+            },
+            {
+                title: "Kanvas Kreatif: 8 Jenis Jarak Pandang (Shot)",
+                type: "sinema",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-base font-mono font-bold text-slate-100">8 Tipe Jarak Pandang (Shot)</h3>
+                        
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-center">
+                                <span class="text-[9px] font-mono text-slate-500 block">01</span>
+                                <span class="text-[11px] font-bold text-slate-200 block mt-1">Extreme Long Shot</span>
+                                <span class="text-[9px] text-slate-400 block mt-0.5">Skala & Lokasi</span>
+                            </div>
+                            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-center">
+                                <span class="text-[9px] font-mono text-slate-500 block">02</span>
+                                <span class="text-[11px] font-bold text-slate-200 block mt-1">Medium Shot</span>
+                                <span class="text-[9px] text-slate-400 block mt-0.5">Interaksi Tubuh</span>
+                            </div>
+                            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-center">
+                                <span class="text-[9px] font-mono text-slate-500 block">03</span>
+                                <span class="text-[11px] font-bold text-slate-200 block mt-1">Close-Up</span>
+                                <span class="text-[9px] text-slate-400 block mt-0.5">Fokus Emosi Wajah</span>
+                            </div>
+                            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-center">
+                                <span class="text-[9px] font-mono text-slate-500 block">04</span>
+                                <span class="text-[11px] font-bold text-slate-200 block mt-1">Extreme Close-Up</span>
+                                <span class="text-[9px] text-slate-400 block mt-0.5">Detail Mikroskopis</span>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <h5 class="text-xs font-bold text-slate-200 mb-1">Panduan Penggunaan</h5>
+                    <p class="text-xs text-slate-400">Mulai adegan dengan <strong>Long Shot</strong> untuk memberi konteks lingkungan tempat karakter Anda berada, baru gunakan <strong>Close-Up</strong> saat emosi mulai bergejolak.</p>
+                `
+            },
+            {
+                title: "Kosakata Gerakan Kamera",
+                type: "sinema",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-base font-mono font-bold text-slate-100">Kosakata Pergerakan Kamera</h3>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                                <h4 class="text-xs font-bold text-amber-300 font-mono mb-2"><i class="fa-solid fa-arrows-spin mr-1.5"></i> Rotasi Statis (Bodi Diam)</h4>
+                                <ul class="space-y-1.5 text-[10px] text-slate-400">
+                                    <li><strong>Pan:</strong> Menoleh kamera ke kiri / kanan secara mendatar.</li>
+                                    <li><strong>Tilt:</strong> Mendongak kamera ke atas / ke bawah.</li>
+                                    <li><strong>Zoom:</strong> Mengubah focal length lensa mendekati objek secara optik.</li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                                <h4 class="text-xs font-bold text-cyan-300 font-mono mb-2"><i class="fa-solid fa-arrows-up-down-left-right mr-1.5"></i> Pergerakan Fisik (Bodi Berpindah)</h4>
+                                <ul class="space-y-1.5 text-[10px] text-slate-400">
+                                    <li><strong>Dolly:</strong> Seluruh bodi kamera berjalan maju / mundur.</li>
+                                    <li><strong>Crab:</strong> Seluruh bodi kamera bergeser menyamping (kepiting).</li>
+                                    <li><strong>Arc:</strong> Kamera mengorbit memutari subjek secara tiga dimensi.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <h5 class="text-xs font-bold text-slate-200 mb-1">Efek Psikologis Pergerakan</h5>
+                    <p class="text-xs text-slate-400">Dolly-in memberikan fokus dramatis intens, sedangkan pergerakan Arc memicu ketegangan sinematik yang epik.</p>
+                `
+            },
+            {
+                title: "Sintesis Menyusun Adegan & Cheat Sheet",
+                type: "sinema",
+                html: `
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <h3 class="text-base font-mono font-bold text-slate-100">Cheat Sheet: Urutan Pengaturan Kamera</h3>
+                        
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl divide-y divide-slate-800 text-[10px] font-mono p-3 space-y-1">
+                            <div class="pb-1 text-slate-400"><span class="text-cyan-400 font-bold">[01] Format:</span> Pilih 1080p atau 4K. Kunci di 24fps untuk gerak film.</div>
+                            <div class="py-1 text-slate-400"><span class="text-cyan-400 font-bold">[02] Shutter:</span> FPS x 2. Kunci di 1/50s untuk 24fps. Jangan ubah lagi.</div>
+                            <div class="py-1 text-slate-400"><span class="text-cyan-400 font-bold">[03] Aperture:</span> Atur f/1.8 untuk bokeh atau f/11 untuk lanskap tajam.</div>
+                            <div class="py-1 text-slate-400"><span class="text-cyan-400 font-bold">[04] ISO:</span> Set serendah mungkin (ISO 100), jadikan jalan keluar paling akhir.</div>
+                            <div class="py-1 text-slate-400"><span class="text-cyan-400 font-bold">[05] Filter Fisik:</span> Pasang ND filter jika overexposed siang hari.</div>
+                            <div class="pt-1 text-slate-400"><span class="text-cyan-400 font-bold">[06] White Balance:</span> Kunci kelvin agar warna kulit konsisten (5600K siang).</div>
+                        </div>
+                    </div>
+                `,
+                companion: `
+                    <div class="text-center font-mono text-[10px] text-slate-500 uppercase">
+                        [ End of Transmission - Selamat Berkarya! ]
+                    </div>
+                `
+            }
+        ];
+
+        // Global State variables
+        let currentCourseKey = 'desain';
+        let currentSlideIndex = 0;
+        let tasksCompletedState = {};
+
+        // On document initial load
+        window.onload = function() {
+            const tasksList = ['1-1', '1-2', '1-3', '1-4', '2-1', '2-2', '2-3', '2-4', '2-5'];
+            tasksList.forEach(id => {
+                const stored = localStorage.getItem(`completed-${id}`);
+                if (stored === 'true') {
+                    tasksCompletedState[id] = true;
+                    // Update task checklist button UI
+                    const btn = document.getElementById(`btn-done-${id}`);
+                    if (btn) {
+                        btn.classList.add('bg-emerald-600', 'border-emerald-500', 'text-white');
+                        btn.classList.remove('border-indigo-500/80', 'border-cyan-500/80', 'text-indigo-300', 'text-cyan-300');
+                    }
+                }
+            });
+
+            // Set default view load course
+            loadSelectedCourse();
+        }
+
+        // --- TASK CHECKLIST FUNCTION ---
+        function markTaskDone(id) {
+            const isDone = tasksCompletedState[id] === true;
+            const btn = document.getElementById(`btn-done-${id}`);
+            
+            if (isDone) {
+                // Untoggle task
+                tasksCompletedState[id] = false;
+                localStorage.setItem(`completed-${id}`, 'false');
+                btn.classList.remove('bg-emerald-600', 'border-emerald-500', 'text-white');
+                // Reapply respective branding colors
+                if (id.startsWith('1')) {
+                    btn.classList.add('border-indigo-500/80', 'text-indigo-300');
+                } else {
+                    btn.classList.add('border-cyan-500/80', 'text-cyan-300');
+                }
+                showToastNotification("Progres dihapus.");
+            } else {
+                // Complete task
+                tasksCompletedState[id] = true;
+                localStorage.setItem(`completed-${id}`, 'true');
+                btn.classList.add('bg-emerald-600', 'border-emerald-500', 'text-white');
+                btn.classList.remove('border-indigo-500/80', 'border-cyan-500/80', 'text-indigo-300', 'text-cyan-300');
+                
+                // Blast celebratory confetti on completion
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.8 },
+                    colors: ['#06b6d4', '#6366f1', '#10b981', '#f59e0b']
+                });
+                
+                showToastNotification("Selamat! Materi ini telah diselesaikan.");
+            }
+        }
+
+        // --- GLOBAL PANEL TAB CONTROL SWITCH ---
+        function switchActiveTab(tabName) {
+            const btnJadwal = document.getElementById('tab-btn-jadwal');
+            const btnMateri = document.getElementById('tab-btn-materi');
+            const panelJadwal = document.getElementById('panel-tab-jadwal');
+            const panelMateri = document.getElementById('panel-tab-materi');
+
+            if (tabName === 'jadwal') {
+                btnJadwal.className = "px-5 py-2.5 rounded-lg text-xs font-bold transition duration-300 flex items-center gap-2 bg-indigo-600 text-white shadow-lg shadow-indigo-500/20";
+                btnMateri.className = "px-5 py-2.5 rounded-lg text-xs font-bold transition duration-300 flex items-center gap-2 text-slate-400 hover:text-cyan-400 relative";
+                
+                panelJadwal.classList.remove('hidden');
+                panelJadwal.classList.add('block');
+                panelMateri.classList.add('hidden');
+                panelMateri.classList.remove('block');
+            } else {
+                btnMateri.className = "px-5 py-2.5 rounded-lg text-xs font-bold transition duration-300 flex items-center gap-2 bg-cyan-600 text-white shadow-lg shadow-cyan-500/20";
+                btnJadwal.className = "px-5 py-2.5 rounded-lg text-xs font-bold transition duration-300 flex items-center gap-2 text-slate-400 hover:text-indigo-400 relative";
+                
+                panelMateri.classList.remove('hidden');
+                panelMateri.classList.add('block');
+                panelJadwal.classList.add('hidden');
+                panelJadwal.classList.remove('block');
+            }
+        }
+
+        // --- SEARCH ENGINE INTERACTIVE ---
+        function executeGlobalSearch() {
+            const query = document.getElementById('global-search').value.toLowerCase();
+            const cards = document.querySelectorAll('.syllabus-card');
+
+            // 1. Filter Schedule items in Jadwal Belajar
+            cards.forEach(card => {
+                const keywords = card.getAttribute('data-keywords').toLowerCase();
+                const title = card.querySelector('h4').innerText.toLowerCase();
+                const contentText = card.innerText.toLowerCase();
+
+                if (keywords.includes(query) || title.includes(query) || contentText.includes(query)) {
+                    card.style.display = "";
+                    card.classList.add('border-l-4', 'border-amber-500', 'pl-3');
+                } else {
+                    card.style.display = "none";
+                }
+
+                if (query === "") {
+                    card.classList.remove('border-l-4', 'border-amber-500', 'pl-3');
+                }
+            });
+
+            // 2. Automatically focus and jump to active module search if relevant keywords detected
+            if (query !== "") {
+                const isSinemaMatch = ["iso", "aperture", "shutter", "nd filter", "exposure", "cinematography", "kamera", "dslr", "mirrorless", "fps", "log", "kelvin", "shot", "movement"].some(el => query.includes(el));
+                const isDesainMatch = ["font", "serif", "sans", "spacing", "leading", "tracking", "kerning", "contrast", "kontras", "hierarchy", "proximity", "space", "checklist"].some(el => query.includes(el));
+                
+                const courseSelector = document.getElementById('course-selector');
+                if (isSinemaMatch && courseSelector.value !== 'sinema') {
+                    courseSelector.value = 'sinema';
+                    loadSelectedCourse();
+                } else if (isDesainMatch && courseSelector.value !== 'desain') {
+                    courseSelector.value = 'desain';
+                    loadSelectedCourse();
+                }
+            }
+        }
+
+        // --- MATERI PEMBELAJARAN INTERACTIVE DECK CONTROLS ---
+        function loadSelectedCourse() {
+            const selector = document.getElementById('course-selector');
+            currentCourseKey = selector.value;
+            currentSlideIndex = 0;
+
+            const activeDeck = currentCourseKey === 'desain' ? DESAIN_COURSE : SINEMA_COURSE;
+            const listContainer = document.getElementById('slide-nav-list');
+            listContainer.innerHTML = '';
+
+            // Inject slide item sidebar navigation buttons
+            activeDeck.forEach((slide, index) => {
+                const activeNavClass = index === currentSlideIndex 
+                    ? 'bg-slate-800 text-cyan-400 border-l-2 border-cyan-500' 
+                    : 'text-slate-400 hover:bg-slate-950 hover:text-slate-200';
+
+                listContainer.innerHTML += `
+                    <button onclick="jumpToSlide(${index})" id="nav-item-${index}" class="w-full text-left px-3 py-2 text-xs font-medium rounded-lg transition duration-200 truncate ${activeNavClass}">
+                        <span class="font-mono text-[9px] text-slate-500 mr-1.5">${(index+1).toString().padStart(2, '0')}</span>
+                        ${slide.title}
+                    </button>
+                `;
+            });
+
+            renderActiveSlide();
+        }
+
+        function renderActiveSlide() {
+            const activeDeck = currentCourseKey === 'desain' ? DESAIN_COURSE : SINEMA_COURSE;
+            const slide = activeDeck[currentSlideIndex];
+
+            const viewport = document.getElementById('slide-viewport');
+            const fraction = document.getElementById('slide-fraction');
+            const companion = document.getElementById('slide-companion-panel');
+            const meta = document.getElementById('deck-metadata');
+
+            // Apply specific branding layout accents
+            if (currentCourseKey === 'desain') {
+                meta.innerHTML = `<i class="fa-solid fa-compass-drafting text-cyan-400 mr-2"></i> Desain Grafis & Tipografi 101`;
+            } else {
+                meta.innerHTML = `<i class="fa-solid fa-camera text-amber-400 mr-2"></i> Buku Panduan Sinematografi`;
+            }
+
+            // Update fraction counter
+            fraction.innerText = `${currentSlideIndex + 1} / ${activeDeck.length}`;
+
+            // Sync visual active states in navigation list
+            activeDeck.forEach((_, idx) => {
+                const navItem = document.getElementById(`nav-item-${idx}`);
+                if (navItem) {
+                    if (idx === currentSlideIndex) {
+                        navItem.className = "w-full text-left px-3 py-2 text-xs font-medium rounded-lg transition duration-200 truncate bg-slate-800 text-cyan-400 border-l-2 border-cyan-500";
+                    } else {
+                        navItem.className = "w-full text-left px-3 py-2 text-xs font-medium rounded-lg transition duration-200 truncate text-slate-400 hover:bg-slate-950 hover:text-slate-200";
+                    }
+                }
+            });
+
+            // Populate Main viewport frame
+            viewport.innerHTML = slide.html;
+            companion.innerHTML = slide.companion;
+
+            // Trigger internal sub-element interactive state refresh after rendering
+            if (currentCourseKey === 'desain' && currentSlideIndex === 5) {
+                updateSpacingDemos(); // Spacing slide playground loading
+            }
+            if (currentCourseKey === 'sinema' && currentSlideIndex === 4) {
+                updateExposureSimulator(); // Segitiga Exposure simulator loading
+            }
+        }
+
+        function jumpToSlide(index) {
+            currentSlideIndex = index;
+            renderActiveSlide();
+        }
+
+        function navigateSlide(direction) {
+            const activeDeck = currentCourseKey === 'desain' ? DESAIN_COURSE : SINEMA_COURSE;
+            let nextIndex = currentSlideIndex + direction;
+
+            if (nextIndex >= 0 && nextIndex < activeDeck.length) {
+                currentSlideIndex = nextIndex;
+                renderActiveSlide();
+            }
+        }
+
+        // --- REACTIONARY INTERACTION DEMOS ---
+        
+        // Dynamic Playground logic for Slide 6 (Spacing leading/tracking/kerning)
+        function updateSpacingDemos() {
+            const sliderLeading = document.getElementById('slider-leading');
+            const sliderTracking = document.getElementById('slider-tracking');
+
+            const valLeading = document.getElementById('val-leading');
+            const valTracking = document.getElementById('val-tracking');
+
+            const previewParagraph = document.getElementById('live-spacing-paragraph');
+
+            if (sliderLeading && sliderTracking && previewParagraph) {
+                const leadingVal = parseFloat(sliderLeading.value);
+                const trackingVal = parseInt(sliderTracking.value);
+
+                // Apply CSS styles live
+                previewParagraph.style.lineHeight = leadingVal;
+                previewParagraph.style.letterSpacing = `${trackingVal}px`;
+
+                // Update text indicators
+                let leadingVerdict = leadingVal < 1.3 ? 'Sempit / Sesak' : (leadingVal > 1.9 ? 'Longgar / Renggang' : 'Sangat Nyaman (Ideal)');
+                valLeading.innerText = `${leadingVal}x (${leadingVerdict})`;
+                valTracking.innerText = `${trackingVal}px`;
+            }
+        }
+
+        // Dynamic Real-time Simulator logic for Slide 21 (Segitiga Exposure Viewfinder)
+        function updateExposureSimulator() {
+            const sAperture = document.getElementById('slider-aperture');
+            const sShutter = document.getElementById('slider-shutter');
+            const sIso = document.getElementById('slider-iso');
+
+            const vAperture = document.getElementById('view-aperture');
+            const vShutter = document.getElementById('view-shutter');
+            const vIso = document.getElementById('view-iso');
+
+            const lblAperture = document.getElementById('lbl-aperture');
+            const lblShutter = document.getElementById('lbl-shutter');
+            const lblIso = document.getElementById('lbl-iso');
+
+            const viewfinderBg = document.getElementById('viewfinder-bg');
+            const viewfinderNoise = document.getElementById('viewfinder-noise');
+            const viewfinderBrightness = document.getElementById('viewfinder-brightness');
+            const runnerIcon = document.getElementById('runner-icon');
+            const runnerMotion = document.getElementById('runner-motion');
+
+            const badgeMeter = document.getElementById('exposure-meter-badge');
+
+            if (sAperture && sShutter && sIso) {
+                const apt = parseFloat(sAperture.value);
+                const shut = parseInt(sShutter.value);
+                const iso = parseInt(sIso.value);
+
+                // Update viewport labels
+                vAperture.innerText = apt;
+                vShutter.innerText = `1/${shut}`;
+                vIso.innerText = iso;
+
+                lblAperture.innerText = `f/${apt}`;
+                lblShutter.innerText = `1/${shut}s`;
+                lblIso.innerText = `ISO ${iso}`;
+
+                // 1. Simulating Blur depth based on Aperture (f-stop)
+                // Small aperture number (f/1.4) = high background blur (bokeh)
+                const blurAmount = apt <= 1.8 ? 8 : (apt <= 4 ? 4 : (apt <= 8 ? 1 : 0));
+                viewfinderBg.style.filter = `blur(${blurAmount}px)`;
+
+                // 2. Simulating Motion blur based on Shutter Speed
+                // Slow shutter (1/15s) = high blur, fast shutter (1/2000s) = frozen motion
+                if (shut <= 50) {
+                    runnerIcon.className = "fa-solid fa-person-running text-3xl mb-1 block text-slate-300 animate-pulse";
+                    runnerMotion.innerText = "Sangat Kabur / Blur";
+                    runnerMotion.className = "text-[8px] font-bold text-amber-400 tracking-wider uppercase";
+                } else if (shut <= 250) {
+                    runnerIcon.className = "fa-solid fa-person-running text-3xl mb-1 block text-white";
+                    runnerMotion.innerText = "Alami / Sinematik";
+                    runnerMotion.className = "text-[8px] font-bold text-emerald-400 tracking-wider uppercase";
+                } else {
+                    runnerIcon.className = "fa-solid fa-person-running text-3xl mb-1 block text-cyan-300";
+                    runnerMotion.innerText = "Gerakan Membeku";
+                    runnerMotion.className = "text-[8px] font-bold text-cyan-400 tracking-wider uppercase";
+                }
+
+                // 3. Simulating noise grain based on digital ISO sensitivity
+                // Higher ISO = higher grain visibility
+                const noiseOpacity = iso <= 100 ? 0 : (iso <= 800 ? 0.15 : (iso <= 3200 ? 0.35 : 0.65));
+                viewfinderNoise.style.opacity = noiseOpacity;
+
+                // 4. Calculating exposure balance math simulation
+                // Aperture contribution (more open f-stop = brighter)
+                const aptLight = 22 / apt; 
+                // Shutter contribution (slower shutter = more light)
+                const shutLight = 2000 / shut;
+                // ISO contribution (higher ISO = brighter artificial amplification)
+                const isoLight = iso / 100;
+
+                const rawExposure = (aptLight * shutLight * isoLight);
+                // Map raw value to indicator meter
+                let meterValue = 0;
+                if (rawExposure < 15) {
+                    meterValue = -3; // Too dark
+                    viewfinderBrightness.style.backgroundColor = "black";
+                    viewfinderBrightness.style.opacity = 0.8;
+                    badgeMeter.innerText = "[-3] Terlalu Gelap";
+                    badgeMeter.className = "text-xs font-mono font-bold bg-rose-600 text-white px-1.5 py-0.5 rounded";
+                } else if (rawExposure < 120) {
+                    meterValue = -1; // Moderate dark
+                    viewfinderBrightness.style.backgroundColor = "black";
+                    viewfinderBrightness.style.opacity = 0.4;
+                    badgeMeter.innerText = "[-1] Sedikit Gelap";
+                    badgeMeter.className = "text-xs font-mono font-bold bg-amber-500 text-black px-1.5 py-0.5 rounded";
+                } else if (rawExposure < 1100) {
+                    meterValue = 0; // Ideal point zero!
+                    viewfinderBrightness.style.backgroundColor = "transparent";
+                    viewfinderBrightness.style.opacity = 0;
+                    badgeMeter.innerText = "[0] Titik Seimbang!";
+                    badgeMeter.className = "text-xs font-mono font-bold bg-emerald-500 text-black px-1.5 py-0.5 rounded animate-bounce";
+                } else {
+                    meterValue = 3; // Burned / Overexposed
+                    viewfinderBrightness.style.backgroundColor = "white";
+                    viewfinderBrightness.style.opacity = 0.7;
+                    badgeMeter.innerText = "[+3] Overexposed!";
+                    badgeMeter.className = "text-xs font-mono font-bold bg-rose-600 text-white px-1.5 py-0.5 rounded";
+                }
+            }
+        }
+
+        // --- POP-UP HELPER TOAST SYSTEM ---
+        function showToastNotification(message) {
+            const toast = document.getElementById('toast-message');
+            const txt = document.getElementById('toast-text');
+            
+            txt.innerText = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
